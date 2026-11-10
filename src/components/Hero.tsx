@@ -111,9 +111,9 @@ export default function Hero() {
               tracking-tight
             "
           >
-            We craft films
+            {/* We craft films
             <br />
-            that stay.
+            that stay. */}
           </motion.h1>
         </div>
 
