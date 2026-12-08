@@ -48,6 +48,25 @@ export default function CtaFooter() {
           </div>
         </motion.div>
       </div>
+
+      {/* Footer links */}
+      <div className="mt-10 md:mt-14 pt-6 border-t border-white/8 flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 text-center md:text-left">
+
+        <Link
+          to="/privacy-policy"
+          className="text-white/30 text-[10px] md:text-xs font-body tracking-wider uppercase hover:text-white/60 transition-colors"
+        >
+          Privacy
+        </Link>
+
+        <Link
+          to="/terms"
+          className="text-white/30 text-[10px] md:text-xs font-body tracking-wider uppercase hover:text-white/60 transition-colors"
+        >
+          Terms
+        </Link>
+
+      </div>
     </section>
   );
 }
