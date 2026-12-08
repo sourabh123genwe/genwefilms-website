@@ -52,52 +52,46 @@ export default function Connect() {
           {/* subtle divider */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[160px] h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-          <div className="max-w-md mx-auto px-6 text-center space-y-8">
+          <div className="max-w-md mx-auto px-6 pb-6 text-center space-y-4">
 
-            {/* Email / Socials — horizontal on desktop */}
-            <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 space-y-2 md:space-y-0">
+            {/* Socials — horizontal on desktop, compact */}
+            <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 space-y-2 md:space-y-0">
 
               {/* Email */}
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
-                  <Mail className="w-4 h-4" />
-                  <a
-                    href="mailto:contact@genwefilms.com"
-                    className="hover:text-white transition"
-                  >
-                    contact@genwefilms.com
-                  </a>
-                </div>
+              <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
+                <Mail className="w-4 h-4 shrink-0" />
+                <a
+                  href="mailto:contact@genwefilms.com"
+                  className="hover:text-white transition whitespace-nowrap"
+                >
+                  contact@genwefilms.com
+                </a>
               </div>
 
               {/* Instagram */}
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
-                  <Instagram className="w-4 h-4" />
-                  <a
-                    href="https://www.instagram.com/genwefilms_ai/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition"
-                  >
-                    @genwefilms_ai
-                  </a>
-                </div>
+              <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
+                <Instagram className="w-4 h-4 shrink-0" />
+                <a
+                  href="https://www.instagram.com/genwefilms_ai/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition whitespace-nowrap"
+                >
+                  @genwefilms_ai
+                </a>
               </div>
 
               {/* LinkedIn */}
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
-                  <Linkedin className="w-4 h-4" />
-                  <a
-                    href="https://www.linkedin.com/company/genwefilms"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition"
-                  >
-                    Genwe Films
-                  </a>
-                </div>
+              <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
+                <Linkedin className="w-4 h-4 shrink-0" />
+                <a
+                  href="https://www.linkedin.com/company/genwefilms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition whitespace-nowrap text-[12px] md:text-sm"
+                >
+                  Genwe Films
+                </a>
               </div>
 
             </div>

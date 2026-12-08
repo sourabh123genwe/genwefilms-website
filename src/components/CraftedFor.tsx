@@ -19,7 +19,7 @@ const items = [
 
 export default function CraftedFor() {
   return (
-    <section className="relative bg-black overflow-hidden">
+    <section className="relative bg-[#090909] overflow-hidden border-t border-white/5">
 
       {/* INTRO */}
       <div className="pt-24 pb-10 text-center">

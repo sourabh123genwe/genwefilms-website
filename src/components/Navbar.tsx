@@ -1,11 +1,12 @@
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logos/brand-logo.png";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -33,16 +34,28 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                className="text-sm tracking-wide text-white/70 hover:text-white transition-colors duration-300 font-heading"
-              >
-                {link.name}
-              </Link>
-            ))}
+          <div className="hidden md:flex items-center gap-6 relative">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.path;
+              return (
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  className="relative text-sm tracking-wide transition-colors duration-300 font-heading"
+                >
+                  {link.name}
+                  {/* Active page bubble */}
+                  {isActive && (
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-2 h-2 bg-white rounded-full" />
+                  )}
+                  <span
+                    className={`absolute -inset-px bg-white/10 rounded-full opacity-0 transition-opacity duration-300 ${
+                      isActive ? "opacity-100" : ""
+                    } pointer-events-none`}
+                  />
+                </Link>
+              );
+            })}
           </div>
 
           {/* CTA + Mobile */}
@@ -50,15 +63,17 @@ export default function Navbar() {
 
             <Link to="/connect#contact-form">
               <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                className="relative border border-white/20 text-white rounded-full px-4 md:px-5 py-1.5 md:py-2 text-xs md:text-sm font-heading flex items-center gap-1.5 overflow-hidden group"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 120, damping: 25 }}
+                className="relative border border-white/20 text-white rounded-full px-4 md:px-5 py-1.5 md:py-2 text-xs md:text-sm font-heading overflow-hidden group"
               >
-                <span className="relative z-10">Start your project</span>
-                <ArrowUpRight className="w-3 md:w-4 h-3 md:h-4 relative z-10" />
-                {/* Wavey highlight overlay */}
-                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:translate-x-full transition-all duration-700 ease-in-out" />
+                <span className="relative z-10 inline-block transition-colors duration-300 group-hover:text-black">
+                  Start your project
+                </span>
+                <ArrowUpRight className="w-3 md:w-4 h-3 md:h-4 relative z-10 inline-block transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                {/* Hover color & contrast shift */}
+                <div className="absolute inset-0 bg-white/10 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300 ease-out" />
               </motion.button>
             </Link>
 
