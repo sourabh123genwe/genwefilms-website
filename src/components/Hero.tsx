@@ -56,10 +56,10 @@ export default function Hero() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full min-h-[calc(100vh-80px)] bg-black overflow-hidden flex flex-col"
+      className="relative w-full min-h-[calc(100vh-80px)] bg-black overflow-hidden flex flex-col pt-24 md:pt-32"
     >
-      {/* 🏷️ "Genwe Films" label — right under navbar */}
-      <div className="px-6 pt-4 md:pt-8 text-center shrink-0">
+      {/* 🏷️ "Genwe Films" label — clearly below navbar */}
+      <div className="px-6 pt-6 md:pt-10 text-center shrink-0">
         <motion.span
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -73,7 +73,7 @@ export default function Hero() {
       {/* 🎥 Video — fits screen, no cropping, original aspect ratio */}
       <div className="flex-1 flex items-center justify-center px-4 min-h-[300px]">
         <div
-          className="relative aspect-video w-full max-w-[900px] max-h-full bg-black overflow-hidden"
+          className="relative aspect-video w-full max-w-[900px] max-h-[600px] bg-black overflow-hidden shrink-0"
         >
           <MuxPlayer
             playbackId={videoId}
@@ -93,7 +93,7 @@ export default function Hero() {
 
       {/* 📊 Loadbar timeline (5 second countdown) */}
       {showLoadbar && (
-        <div className="w-full max-w-[900px] mx-auto h-[4px] bg-white/20 shrink-0">
+        <div className="w-full max-w-[900px] mx-auto h-[4px] bg-white/20 shrink-0 mb-4">
           <div
             className="h-full bg-white transition-all duration-100 linear"
             style={{ width: `${loadProgress * 100}%` }}
