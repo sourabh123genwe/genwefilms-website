@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
+import { VideoProvider } from "./components/VideoContext";
 
 import LandingPage from "./LandingPage";
 import ProjectPage from "./ProjectPage";
@@ -15,10 +16,11 @@ import Terms from "./pages/Terms";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
+    <VideoProvider>
+      <BrowserRouter>
+        <ScrollToTop />
 
-      <Routes>
+        <Routes>
         {/* 🏠 Main Pages */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/ai-studio" element={<AIStudio />} />
@@ -47,6 +49,7 @@ export default function App() {
           }
         />
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </VideoProvider>
   );
 }

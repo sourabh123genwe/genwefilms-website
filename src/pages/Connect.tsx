@@ -54,47 +54,52 @@ export default function Connect() {
 
           <div className="max-w-md mx-auto px-6 text-center space-y-8">
 
-            {/* Email */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
-                <Mail className="w-4 h-4" />
-                <a
-                  href="mailto:contact@genwefilms.com"
-                  className="hover:text-white transition"
-                >
-                  contact@genwefilms.com
-                </a>
-              </div>
-            </div>
+            {/* Email / Socials — horizontal on desktop */}
+            <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 space-y-2 md:space-y-0">
 
-            {/* Instagram */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
-                <Instagram className="w-4 h-4" />
-                <a
-                  href="https://www.instagram.com/genwefilms_ai/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition"
-                >
-                  @genwefilms_ai
-                </a>
+              {/* Email */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
+                  <Mail className="w-4 h-4" />
+                  <a
+                    href="mailto:contact@genwefilms.com"
+                    className="hover:text-white transition"
+                  >
+                    contact@genwefilms.com
+                  </a>
+                </div>
               </div>
-            </div>
 
-            {/* LinkedIn */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
-                <Linkedin className="w-4 h-4" />
-                <a
-                  href="https://www.linkedin.com/company/genwefilms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition"
-                >
-                  Genwe Films
-                </a>
+              {/* Instagram */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
+                  <Instagram className="w-4 h-4" />
+                  <a
+                    href="https://www.instagram.com/genwefilms_ai/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition"
+                  >
+                    @genwefilms_ai
+                  </a>
+                </div>
               </div>
+
+              {/* LinkedIn */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex items-center gap-2 text-sm text-white/70 hover:text-white transition">
+                  <Linkedin className="w-4 h-4" />
+                  <a
+                    href="https://www.linkedin.com/company/genwefilms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition"
+                  >
+                    Genwe Films
+                  </a>
+                </div>
+              </div>
+
             </div>
 
           </div>

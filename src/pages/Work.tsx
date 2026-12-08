@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Navbar from "../components/Navbar";
+import Aurora from "../components/Aurora";
 
 import { projects } from "../data/projects";
 import WorkCard from "../components/WorkCard";
@@ -20,11 +21,24 @@ export default function Work() {
   }, [activeFilter]);
 
   return (
-    <main className="bg-black min-h-screen text-white selection:bg-white selection:text-black">
+    <main className="relative min-h-screen text-white selection:bg-white selection:text-black overflow-hidden">
+      {/* BACKGROUND — matches /connect page Aurora */}
+      <div className="absolute inset-0 -z-10">
+        <Aurora
+          colorStops={["#8F1E0D", "#F7F0DF", "#5C100A"]}
+          blend={0.5}
+          amplitude={1.0}
+          speed={0.5}
+        />
+      </div>
+
+      {/* DARK OVERLAY */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#090909]/20 via-[#5C100A]/50 to-[#090909]" />
+
       <Navbar />
 
-      {/* 🎬 Background Video — Fixed, Covers Full Viewport */}
-      <div className="bg-video-container pointer-events-none" style={{ position: 'fixed', zIndex: 0 }}>
+      {/* 🎬 Ambient Background Video — Fixed, Covers Full Viewport */}
+      <div className="bg-video-container pointer-events-none fixed inset-0 z-0">
         <MuxPlayer
           playbackId="5EyRKtnKOnVwW5CfuDYs00IaL02FXkGfR0294jFdp578KE"
           autoPlay

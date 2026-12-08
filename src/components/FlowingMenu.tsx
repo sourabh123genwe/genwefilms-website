@@ -19,7 +19,7 @@ interface MenuItemProps extends MenuItemData {
   speed: number;
   textColor: string;
   marqueeTextColor: string;
-  borderColor: string;
+  borderColor?: string;
   isFirst: boolean;
 }
 
@@ -65,69 +65,42 @@ const MenuItem: React.FC<MenuItemProps> = ({
   const animationRef = useRef<gsap.core.Tween | null>(null);
   const [repetitions, setRepetitions] = useState(4);
 
-  const animationDefaults = { duration: 0.6, ease: "expo" };
-
-  const findClosestEdge = (
-    mouseX: number,
-    mouseY: number,
-    width: number,
-    height: number
-  ): "top" | "bottom" => {
-    const topEdgeDist = Math.pow(mouseX - width / 2, 2) + Math.pow(mouseY, 2);
-    const bottomEdgeDist =
-      Math.pow(mouseX - width / 2, 2) + Math.pow(mouseY - height, 2);
-    return topEdgeDist < bottomEdgeDist ? "top" : "bottom";
-  };
-
   useEffect(() => {
     const calculateRepetitions = () => {
       if (!marqueeInnerRef.current) return;
-
       const marqueeContent = marqueeInnerRef.current.querySelector(
         ".marquee-part"
       ) as HTMLElement;
-
       if (!marqueeContent) return;
-
       const contentWidth = marqueeContent.offsetWidth;
       const viewportWidth = window.innerWidth;
       const needed = Math.ceil(viewportWidth / contentWidth) + 2;
-
       setRepetitions(Math.max(4, needed));
     };
 
+    // Calculate once on mount (no resize listener to prevent lag)
     calculateRepetitions();
-    window.addEventListener("resize", calculateRepetitions);
-    return () => window.removeEventListener("resize", calculateRepetitions);
   }, [text, image]);
 
   useEffect(() => {
-    const setupMarquee = () => {
-      if (!marqueeInnerRef.current) return;
+    if (!marqueeInnerRef.current) return;
+    const marqueeContent = marqueeInnerRef.current.querySelector(
+      ".marquee-part"
+    ) as HTMLElement;
+    if (!marqueeContent) return;
+    const contentWidth = marqueeContent.offsetWidth;
+    if (contentWidth === 0) return;
 
-      const marqueeContent = marqueeInnerRef.current.querySelector(
-        ".marquee-part"
-      ) as HTMLElement;
+    animationRef.current?.kill();
 
-      if (!marqueeContent) return;
-
-      const contentWidth = marqueeContent.offsetWidth;
-      if (contentWidth === 0) return;
-
-      animationRef.current?.kill();
-
-      animationRef.current = gsap.to(marqueeInnerRef.current, {
-        x: -contentWidth,
-        duration: speed,
-        ease: "none",
-        repeat: -1,
-      });
-    };
-
-    const timer = setTimeout(setupMarquee, 50);
+    animationRef.current = gsap.to(marqueeInnerRef.current, {
+      x: -contentWidth,
+      duration: speed,
+      ease: "none",
+      repeat: -1,
+    });
 
     return () => {
-      clearTimeout(timer);
       animationRef.current?.kill();
     };
   }, [text, image, repetitions, speed]);
@@ -135,46 +108,28 @@ const MenuItem: React.FC<MenuItemProps> = ({
   const handleMouseEnter = (ev: React.MouseEvent<HTMLDivElement>) => {
     if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current)
       return;
-
     const rect = itemRef.current.getBoundingClientRect();
-    const edge = findClosestEdge(
-      ev.clientX - rect.left,
-      ev.clientY - rect.top,
-      rect.width,
-      rect.height
-    );
+    const topEdgeDist = Math.pow(ev.clientX - rect.left - rect.width / 2, 2) + Math.pow(ev.clientY - rect.top, 2);
+    const bottomEdgeDist =
+      Math.pow(ev.clientX - rect.left - rect.width / 2, 2) +
+      Math.pow(ev.clientY - rect.top - rect.height, 2);
+    const edge = topEdgeDist < bottomEdgeDist ? "top" : "bottom";
 
-    gsap
-      .timeline({ defaults: animationDefaults })
-      .set(marqueeRef.current, {
-        y: edge === "top" ? "-101%" : "101%",
-      })
-      .set(marqueeInnerRef.current, {
-        y: edge === "top" ? "101%" : "-101%",
-      })
-      .to([marqueeRef.current, marqueeInnerRef.current], { y: "0%" });
+    // Pause marquee smoothly on hover instead of complex re-animation
+    gsap.to(marqueeInnerRef.current, {
+      paused: true,
+      duration: 0.4,
+      ease: "power2.out",
+    });
   };
 
   const handleMouseLeave = (ev: React.MouseEvent<HTMLDivElement>) => {
-    if (!itemRef.current || !marqueeRef.current || !marqueeInnerRef.current)
-      return;
-
-    const rect = itemRef.current.getBoundingClientRect();
-    const edge = findClosestEdge(
-      ev.clientX - rect.left,
-      ev.clientY - rect.top,
-      rect.width,
-      rect.height
-    );
-
-    gsap
-      .timeline({ defaults: animationDefaults })
-      .to(marqueeRef.current, {
-        y: edge === "top" ? "-101%" : "101%",
-      })
-      .to(marqueeInnerRef.current, {
-        y: edge === "top" ? "101%" : "-101%",
-      });
+    if (!marqueeInnerRef.current) return;
+    gsap.to(marqueeInnerRef.current, {
+      paused: false,
+      duration: 0.4,
+      ease: "power2.out",
+    });
   };
 
   return (
@@ -201,7 +156,7 @@ const MenuItem: React.FC<MenuItemProps> = ({
         ref={marqueeRef}
         style={{ backgroundColor: "rgba(255,255,255,0.92)" }}
       >
-        <div className="h-full w-fit flex items-center" ref={marqueeInnerRef}>
+        <div className="h-full w-fit flex items-center will-change-transform" ref={marqueeInnerRef}>
           {[...Array(repetitions)].map((_, idx) => (
             <div
               className="marquee-part flex items-center flex-shrink-0"
@@ -210,7 +165,6 @@ const MenuItem: React.FC<MenuItemProps> = ({
               <span className="whitespace-nowrap uppercase text-[4vh] px-[2vw] text-black">
                 {text}
               </span>
-
               <div className="mx-[3vw] flex items-center justify-center">
                 <div
                   className="w-[140px] h-[6vh] bg-contain bg-no-repeat bg-center transition duration-500"

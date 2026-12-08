@@ -6,6 +6,7 @@ import WorkCard from "../components/WorkCard";
 import CtaFooter from "../components/CtaFooter";
 import MuxPlayer from "@mux/mux-player-react";
 import { ArrowLeft } from "lucide-react";
+import Aurora from "../components/Aurora";
 
 import { projects } from "../data/projects";
 
@@ -52,10 +53,23 @@ export default function ServicePage() {
   if (!content) return null;
 
   return (
-    <main className="bg-black min-h-screen text-white selection:bg-white selection:text-black">
+    <main className="relative min-h-screen text-white selection:bg-white selection:text-black overflow-hidden">
+      {/* BACKGROUND — matches /connect page Aurora */}
+      <div className="absolute inset-0 -z-10">
+        <Aurora
+          colorStops={["#8F1E0D", "#F7F0DF", "#5C100A"]}
+          blend={0.5}
+          amplitude={1.0}
+          speed={0.5}
+        />
+      </div>
+
+      {/* DARK OVERLAY */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#090909]/20 via-[#5C100A]/50 to-[#090909]" />
+
       <Navbar />
 
-      {/* 🎬 Background Video */}
+      {/* 🎬 Ambient Background Video */}
       <div className="bg-video-container pointer-events-none fixed inset-0 z-0">
         <MuxPlayer
           playbackId={content.playbackId}
@@ -63,7 +77,7 @@ export default function ServicePage() {
           muted
           loop
           playsInline
-          className="bg-video opacity-40 saturate-0 scale-105"
+          className="bg-video opacity-40 saturate-0 scale-105 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/50" />
         <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />

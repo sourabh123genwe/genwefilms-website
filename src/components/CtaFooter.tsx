@@ -48,10 +48,12 @@ export default function CtaFooter() {
             <div className="flex flex-col sm:flex-row items-center gap-4 mt-2">
               <Link
                 to="/connect#contact-form"
-                className="w-full sm:w-auto bg-white text-black rounded-full px-8 md:px-10 py-3 md:py-4 font-medium text-sm md:text-base hover:bg-white/90 transition-colors flex items-center justify-center gap-2 group"
+                className="w-full sm:w-auto bg-white text-black rounded-full px-8 md:px-10 py-3 md:py-4 font-heading text-sm md:text-base relative overflow-hidden group flex items-center justify-center gap-2"
               >
-                Start your project
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <span className="relative z-10 transition-transform duration-500 ease-out group-hover:scale-105">Start your project</span>
+                <ArrowUpRight className="w-4 h-4 relative z-10 transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                {/* Wavey highlight overlay */}
+                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-black/20 to-transparent group-hover:translate-x-full transition-all duration-700 ease-in-out" />
               </Link>
 
               <a

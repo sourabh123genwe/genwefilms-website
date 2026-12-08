@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import Navbar from "../components/Navbar";
 import CtaFooter from "../components/CtaFooter";
+import Aurora from "../components/Aurora";
 import Hls from "hls.js";
 import { Link } from "react-router-dom";
 import { Camera, Sparkles, Box, Share2 } from "lucide-react";
@@ -53,18 +54,31 @@ export default function Services() {
   }, []);
 
   return (
-    <main className="bg-black min-h-screen text-white relative">
+    <main className="relative min-h-screen text-white overflow-hidden">
       <Navbar />
 
-      {/* 🎥 Background Video (same as WhyUs) */}
-      <div className="bg-video-container pointer-events-none">
+      {/* BACKGROUND — matches /connect page Aurora */}
+      <div className="absolute inset-0 -z-10">
+        <Aurora
+          colorStops={["#8F1E0D", "#F7F0DF", "#5C100A"]}
+          blend={0.5}
+          amplitude={1.0}
+          speed={0.5}
+        />
+      </div>
+
+      {/* DARK OVERLAY */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#090909]/20 via-[#5C100A]/50 to-[#090909]" />
+
+      {/* 🎥 Ambient Background Video */}
+      <div className="bg-video-container pointer-events-none fixed inset-0 z-0">
         <video
           ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
-          className="bg-video saturate-0 opacity-50"
+          className="bg-video saturate-0 opacity-50 w-full h-full object-cover"
         />
       </div>
 

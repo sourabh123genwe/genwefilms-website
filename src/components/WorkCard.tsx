@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Project } from "../data/projects";
 import MuxPlayer from "@mux/mux-player-react";
+import { useVideo } from "./VideoContext";
 
 interface WorkCardProps {
   project: Project;
@@ -13,8 +14,9 @@ export default function WorkCard({ project }: WorkCardProps) {
   const navigate = useNavigate();
   const videoRef = useRef<any>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const { requestPlay, releasePlay } = useVideo();
 
-  // 🎯 SCROLL-BASED AUTOPLAY
+  // 🎯 SCROLL-BASED AUTOPLAY (single video at a time)
   useEffect(() => {
     const video = videoRef.current;
     const card = cardRef.current;
@@ -23,10 +25,14 @@ export default function WorkCard({ project }: WorkCardProps) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          video.muted = true;
-          video.play?.().catch(() => {});
+          // Only play if no other video is playing
+          if (requestPlay(project.playbackId)) {
+            video.muted = true;
+            video.play?.().catch(() => {});
+          }
         } else {
           video.pause?.();
+          releasePlay(project.playbackId);
         }
       },
       { threshold: 0.3 }
@@ -34,14 +40,14 @@ export default function WorkCard({ project }: WorkCardProps) {
 
     observer.observe(card);
     return () => observer.disconnect();
-  }, []);
+  }, [project.playbackId, requestPlay, releasePlay]);
 
   return (
     <motion.div
       ref={cardRef}
       className="group cursor-pointer flex flex-col h-full"
       whileHover={{ scale: 1.02 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
       onClick={() => navigate(`/work/${project.slug}`)}
     >
       {/* 🎥 VIDEO CONTAINER */}
@@ -50,7 +56,7 @@ export default function WorkCard({ project }: WorkCardProps) {
           ref={videoRef}
           playbackId={project.playbackId}
           muted
-          loop
+          loop={false}
           playsInline
           preload="metadata"
           streamType="on-demand"
@@ -88,7 +94,6 @@ export default function WorkCard({ project }: WorkCardProps) {
           </span>
         </div>
       </div>
-
     </motion.div>
   );
 }

@@ -1,13 +1,17 @@
 import { useRef } from "react";
 import MuxPlayer from "@mux/mux-player-react";
+import { useVideo } from "./VideoContext";
 
 export default function ProjectCard({ project }: any) {
   const videoRef = useRef<any>(null);
+  const { requestPlay, releasePlay } = useVideo();
 
   const handleMouseEnter = () => {
     if (videoRef.current) {
-      videoRef.current.muted = true;
-      videoRef.current.play?.();
+      if (requestPlay(project.playbackId)) {
+        videoRef.current.muted = true;
+        videoRef.current.play?.();
+      }
     }
   };
 
@@ -15,6 +19,7 @@ export default function ProjectCard({ project }: any) {
     if (videoRef.current) {
       videoRef.current.pause?.();
       videoRef.current.currentTime = 0;
+      releasePlay(project.playbackId);
     }
   };
 
@@ -33,8 +38,8 @@ export default function ProjectCard({ project }: any) {
         preload="metadata"
         streamType="on-demand"
         autoPlay={false}
-        {...({ controls: false } as any)} // 👈 removes controls (TS safe)
-        style={{ pointerEvents: "none" }} // 👈 disables UI interaction
+        {...({ controls: false } as any)}
+        style={{ pointerEvents: "none" }}
         className="w-full h-full object-cover transition duration-700 ease-out group-hover:scale-105"
         poster={`https://image.mux.com/${project.playbackId}/thumbnail.jpg?time=1`}
       />

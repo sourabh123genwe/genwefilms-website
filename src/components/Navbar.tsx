@@ -50,12 +50,15 @@ export default function Navbar() {
 
             <Link to="/connect#contact-form">
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="border border-white/20 text-white rounded-full px-4 md:px-5 py-1.5 md:py-2 text-xs md:text-sm font-medium flex items-center gap-1.5 hover:bg-white hover:text-black transition-all duration-300"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                className="relative border border-white/20 text-white rounded-full px-4 md:px-5 py-1.5 md:py-2 text-xs md:text-sm font-heading flex items-center gap-1.5 overflow-hidden group"
               >
-                Start your project
-                <ArrowUpRight className="w-3 md:w-4 h-3 md:h-4" />
+                <span className="relative z-10">Start your project</span>
+                <ArrowUpRight className="w-3 md:w-4 h-3 md:h-4 relative z-10" />
+                {/* Wavey highlight overlay */}
+                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:translate-x-full transition-all duration-700 ease-in-out" />
               </motion.button>
             </Link>
 
