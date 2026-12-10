@@ -425,3 +425,18 @@ mux-player.bg-video::part(media-controller) {
     transform: translateX(-50%);
   }
 }
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-scroll {
+  display: flex;
+  gap: 8px;
+  animation: marquee-scroll 14s linear infinite;
+}
