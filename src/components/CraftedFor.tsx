@@ -57,10 +57,10 @@ export default function CraftedFor() {
               className="relative w-full max-w-[640px] overflow-hidden group flex items-center justify-center"
               style={{ minHeight: "96px" }}
             >
-              {/* Thin separator line between rows */}
+              {/* Thin separator line between rows — full viewport width */}
               {!isLast && (
                 <div
-                  className="absolute inset-x-0 bottom-0 h-[1px] bg-white/10 pointer-events-none"
+                  className="absolute left-1/2 -translate-x-1/2 w-[100vw] bottom-0 h-[1px] bg-white/10 pointer-events-none"
                 />
               )}
 
@@ -76,12 +76,12 @@ export default function CraftedFor() {
                 </span>
               </motion.div>
 
-              {/* Active white marquee strip */}
+              {/* Active white marquee strip — full viewport width */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isActive ? 1 : 0 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
-                className="absolute inset-0 z-0 bg-white pointer-events-none"
+                className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[100vw] z-0 bg-white pointer-events-none"
               >
                 <div className="relative w-full h-full overflow-hidden">
                   <div
@@ -98,16 +98,16 @@ export default function CraftedFor() {
                     {[0, 1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-8 md:gap-12"
+                        className="flex items-center gap-8 md:gap-12 shrink-0"
                       >
                         <img
                           src={item.image}
                           alt={item.text}
-                          className="h-8 md:h-12 w-auto object-contain"
+                          className="h-8 md:h-12 w-auto object-contain shrink-0"
                           aria-hidden
                           draggable={false}
                         />
-                        <span className="text-black uppercase tracking-[0.08em] text-sm md:text-base font-semibold">
+                        <span className="text-black uppercase tracking-[0.08em] text-sm md:text-base font-semibold shrink-0 whitespace-nowrap">
                           {item.text}
                         </span>
                       </div>
