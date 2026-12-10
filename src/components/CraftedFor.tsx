@@ -19,7 +19,7 @@ const items = [
 
 export default function CraftedFor() {
   return (
-    <section className="relative bg-[#090909] overflow-hidden border-t border-white/5">
+    <section className="relative overflow-hidden border-t border-white/5">
       {/* INTRO */}
       <div className="px-6 pt-8 md:pt-12 pb-6 text-center shrink-0">
         <motion.p
@@ -32,34 +32,28 @@ export default function CraftedFor() {
         </motion.p>
       </div>
 
-      {/* BRANDS — names by default, horizontal logo scroll on hover per brand */}
-      <div
-        className="relative flex-1 flex flex-col items-center justify-center px-4 min-h-[300px]"
-      >
-        {/* Brand names layer (visible by default, hidden on group hover) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="flex flex-col gap-4 md:gap-6 text-center transition-opacity duration-300 group-hover:opacity-0"
-        >
-          {items.map((item) => (
-            <span
-              key={item.text}
-              className="text-white/60 text-sm md:text-base tracking-[0.2em] uppercase font-body"
+      {/* BRAND STRIPS — each separate, name visible by default, horizontal PNG slide on hover */}
+      <div className="flex flex-col items-center justify-center gap-4 md:gap-8 px-4 shrink-0">
+        {items.map((item) => (
+          <motion.div
+            key={item.text}
+            whileHover={{ scale: 1.02 }}
+            className="relative w-full max-w-[300px] overflow-hidden group-brand flex items-center justify-center"
+          >
+            {/* Brand name strip */}
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="absolute inset-y-0 left-0 right-0 flex items-center justify-center z-10 transition-opacity duration-300 group-hover:opacity-0"
             >
-              {item.text}
-            </span>
-          ))}
-        </motion.div>
+              <span className="text-white/70 uppercase tracking-[0.08em] text-[4vh] md:text-4xl font-semibold">
+                {item.text}
+              </span>
+            </motion.span>
 
-        {/* Logo scroll layer (hidden by default, visible on group hover) */}
-        <div
-          className="absolute inset-0 flex flex-col items-center justify-center gap-6 md:gap-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-        >
-          {items.map((item) => (
+            {/* Horizontal logo scroll on hover */}
             <div
-              key={item.text}
-              className="relative w-full max-w-[200px] overflow-hidden group-brand"
+              className="absolute inset-0 z-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
             >
               <div className="flex items-center gap-4 md:gap-6 animate-logo-scroll">
                 <img
@@ -74,8 +68,8 @@ export default function CraftedFor() {
                 />
               </div>
             </div>
-          ))}
-        </div>
+          </motion.div>
+        ))}
       </div>
 
       {/* FINAL LINE */}
