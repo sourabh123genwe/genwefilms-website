@@ -437,6 +437,6 @@ mux-player.bg-video::part(media-controller) {
 
 .animate-marquee-scroll {
   display: flex;
-  gap: 8px;
-  animation: marquee-scroll 14s linear infinite;
+  gap: 20px;
+  animation: marquee-scroll 28s linear infinite;
 }

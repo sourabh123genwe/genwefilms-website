@@ -16,7 +16,7 @@ const items = [
 // and duplicate it for the seamless two-halves loop.
 const buildMarqueeContent = (image: string, text: string) => {
   const unit = (
-    <div key="unit" className="flex items-center gap-16 md:gap-24 shrink-0">
+    <div key="unit" className="flex items-center gap-20 md:gap-32 shrink-0">
       <img
         src={image}
         alt={text}
@@ -25,7 +25,7 @@ const buildMarqueeContent = (image: string, text: string) => {
         draggable={false}
       />
       <span
-        className="text-[4vh] md:text-4xl font-semibold text-black uppercase tracking-[0.08em] shrink-0 whitespace-nowrap"
+        className="text-[4vh] md:text-4xl font-semibold text-black uppercase tracking-[0.08em] shrink-0 whitespace-nowrap pr-8 md:pr-12"
       >
         {text}
       </span>
@@ -34,7 +34,7 @@ const buildMarqueeContent = (image: string, text: string) => {
 
   // Repeat unit ~10 times to guarantee coverage of even ultrawide viewports
   const sequence = [...Array(10)].map((_, i) => (
-    <div key={`seq-${i}`} className="flex items-center gap-16 md:gap-24 shrink-0">
+    <div key={`seq-${i}`} className="flex items-center gap-20 md:gap-32 shrink-0">
       {unit}
     </div>
   ));
@@ -117,7 +117,7 @@ export default function CraftedFor() {
                 {/* Marquee viewport — clips content to strip bounds */}
                 <div className="relative w-full h-full overflow-hidden">
                   <div
-                    className={`flex items-center gap-16 md:gap-24 whitespace-nowrap h-full pt-6 md:pt-8 pb-6 md:pb-8 shrink-0 ${
+                    className={`flex items-center gap-20 md:gap-32 whitespace-nowrap h-full pt-6 md:pt-8 pb-6 md:pb-8 shrink-0 ${
                       prefersReducedMotion ? "" : "animate-marquee-scroll"
                     }`}
                     style={
