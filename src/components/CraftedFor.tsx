@@ -12,6 +12,36 @@ const items = [
   { text: "KIA", image: kia },
 ];
 
+// Build one marquee sequence (logo + name repeated enough to cover viewport)
+// and duplicate it for the seamless two-halves loop.
+const buildMarqueeContent = (image: string, text: string) => {
+  const unit = (
+    <div key="unit" className="flex items-center gap-16 md:gap-24 shrink-0">
+      <img
+        src={image}
+        alt={text}
+        className="h-10 md:h-14 w-auto object-contain shrink-0"
+        aria-hidden
+        draggable={false}
+      />
+      <span
+        className="text-[4vh] md:text-4xl font-semibold text-black uppercase tracking-[0.08em] shrink-0 whitespace-nowrap"
+      >
+        {text}
+      </span>
+    </div>
+  );
+
+  // Repeat unit ~10 times to guarantee coverage of even ultrawide viewports
+  const sequence = [...Array(10)].map((_, i) => (
+    <div key={`seq-${i}`} className="flex items-center gap-16 md:gap-24 shrink-0">
+      {unit}
+    </div>
+  ));
+
+  return sequence;
+};
+
 export default function CraftedFor() {
   const [activeBrand, setActiveBrand] = useState<string | null>(null);
 
@@ -28,7 +58,7 @@ export default function CraftedFor() {
   return (
     <section className="relative overflow-hidden">
       {/* HEADING */}
-      <div className="px-6 pt-8 md:pt-12 pb-6 text-center shrink-0">
+      <div className="px-6 pt-8 md:pt-12 pb-6 text-center shrink-0 w-full">
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -40,10 +70,11 @@ export default function CraftedFor() {
       </div>
 
       {/* BRAND STRIPS — vertically stacked, each its own full-width row */}
-      <div className="flex flex-col items-center justify-center px-4 shrink-0">
+      <div className="w-full flex flex-col items-center justify-center shrink-0">
         {items.map((item, index) => {
           const isActive = activeBrand === item.text;
           const isLast = index === items.length - 1;
+          const marqueeContent = buildMarqueeContent(item.image, item.text);
 
           return (
             <motion.div
@@ -54,13 +85,13 @@ export default function CraftedFor() {
                 e.preventDefault();
                 handleTap(item.text);
               }}
-              className="relative w-full max-w-[640px] overflow-hidden group flex items-center justify-center"
+              className="relative w-full group flex items-center justify-center"
               style={{ minHeight: "96px" }}
             >
               {/* Thin separator line between rows — full viewport width */}
               {!isLast && (
                 <div
-                  className="absolute left-1/2 -translate-x-1/2 w-[100vw] bottom-0 h-[1px] bg-white/10 pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-[1px] bg-white/10 pointer-events-none"
                 />
               )}
 
@@ -81,11 +112,14 @@ export default function CraftedFor() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isActive ? 1 : 0 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
-                className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[100vw] z-0 bg-white pointer-events-none"
+                className="absolute inset-x-0 top-0 bottom-0 z-0 bg-white pointer-events-none"
               >
+                {/* Marquee viewport — clips content to strip bounds */}
                 <div className="relative w-full h-full overflow-hidden">
                   <div
-                    className={`flex items-center gap-8 md:gap-12 whitespace-nowrap h-full pt-6 md:pt-8 pb-6 md:pb-8 ${prefersReducedMotion ? "" : "animate-marquee-scroll"}`}
+                    className={`flex items-center gap-16 md:gap-24 whitespace-nowrap h-full pt-6 md:pt-8 pb-6 md:pb-8 shrink-0 ${
+                      prefersReducedMotion ? "" : "animate-marquee-scroll"
+                    }`}
                     style={
                       prefersReducedMotion
                         ? {}
@@ -94,24 +128,10 @@ export default function CraftedFor() {
                           }
                     }
                   >
-                    {/* Repeat 4x for seamless loop */}
-                    {[0, 1, 2, 3].map((i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-8 md:gap-12 shrink-0"
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.text}
-                          className="h-8 md:h-12 w-auto object-contain shrink-0"
-                          aria-hidden
-                          draggable={false}
-                        />
-                        <span className="text-black uppercase tracking-[0.08em] text-sm md:text-base font-semibold shrink-0 whitespace-nowrap">
-                          {item.text}
-                        </span>
-                      </div>
-                    ))}
+                    {/* Sequence A — repeated units wide enough to cover viewport */}
+                    {marqueeContent}
+                    {/* Sequence B — identical copy for seamless loop */}
+                    {marqueeContent}
                   </div>
                 </div>
               </motion.div>
@@ -121,7 +141,7 @@ export default function CraftedFor() {
       </div>
 
       {/* FINAL LINE — "AND YOURS" */}
-      <div className="border-t border-white/10 py-8 md:py-12 flex justify-center shrink-0">
+      <div className="border-t border-white/10 py-8 md:py-12 flex justify-center shrink-0 w-full">
         <motion.p
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
