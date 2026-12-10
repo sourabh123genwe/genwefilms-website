@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion } from "motion/react";
 import {
   adani,
   amazon,
@@ -32,15 +32,15 @@ export default function CraftedFor() {
         </motion.p>
       </div>
 
-      {/* BRANDS — names by default, vertical logo slide on hover */}
+      {/* BRANDS — names by default, horizontal logo scroll on hover per brand */}
       <div
-        className="relative flex-1 flex items-center justify-center px-4 min-h-[300px] group"
+        className="relative flex-1 flex flex-col items-center justify-center px-4 min-h-[300px]"
       >
-        {/* Brand names (default state) */}
+        {/* Brand names layer (visible by default, hidden on group hover) */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-6 md:gap-8 text-center transition-opacity duration-300 group-hover:opacity-0"
+          className="flex flex-col gap-4 md:gap-6 text-center transition-opacity duration-300 group-hover:opacity-0"
         >
           {items.map((item) => (
             <span
@@ -52,28 +52,29 @@ export default function CraftedFor() {
           ))}
         </motion.div>
 
-        {/* Logo marquee (hover state) */}
+        {/* Logo scroll layer (hidden by default, visible on group hover) */}
         <div
-          className="absolute inset-0 flex items-center justify-center overflow-hidden"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-6 md:gap-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
         >
-          <div className="flex flex-col gap-4 md:gap-6 animate-marquee">
-            {items.map((item) => (
-              <img
-                key={item.text}
-                src={item.image}
-                alt={item.text}
-                className="w-24 md:w-32 h-auto object-contain grayscale group-hover:grayscale-0 transition-all duration-500"
-              />
-            ))}
-            {items.map((item) => (
-              <img
-                key={item.text + "-2"}
-                src={item.image}
-                alt={item.text}
-                className="w-24 md:w-32 h-auto object-contain grayscale group-hover:grayscale-0 transition-all duration-500"
-              />
-            ))}
-          </div>
+          {items.map((item) => (
+            <div
+              key={item.text}
+              className="relative w-full max-w-[200px] overflow-hidden group-brand"
+            >
+              <div className="flex items-center gap-4 md:gap-6 animate-logo-scroll">
+                <img
+                  src={item.image}
+                  alt={item.text}
+                  className="h-10 md:h-12 w-auto object-contain grayscale"
+                />
+                <img
+                  src={item.image}
+                  alt={item.text}
+                  className="h-10 md:h-12 w-auto object-contain grayscale"
+                />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

@@ -410,3 +410,18 @@ mux-player.bg-video::part(media-controller) {
   gap: 4px;
   animation: marqueeVertical 20s linear infinite;
 }
+
+.animate-logo-scroll {
+  display: flex;
+  gap: 4px;
+  animation: logoScroll 16s linear infinite;
+}
+
+@keyframes logoScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
