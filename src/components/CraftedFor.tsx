@@ -1,64 +1,93 @@
 "use client";
 
-import { motion } from "motion/react";
-import FlowingMenu from "./FlowingMenu";
-
-import adani from "../assets/logos/adani.png";
-import amazon from "../assets/logos/amazon.png";
-import itc from "../assets/logos/itc.png";
-import kia from "../assets/logos/kia.png";
-import sabyasachi from "../assets/logos/sabyasachi.png";
+import { motion, useScroll, useTransform } from "motion/react";
+import {
+  adani,
+  amazon,
+  itc,
+  kia,
+  sabyasachi,
+} from "../assets/logos/index";
 
 const items = [
   { text: "Adani Group", image: adani },
   { text: "Sabyasachi", image: sabyasachi },
   { text: "Amazon", image: amazon },
   { text: "ITC", image: itc },
-  { text: "Kia", image: kia }
+  { text: "Kia", image: kia },
 ];
 
 export default function CraftedFor() {
   return (
     <section className="relative bg-[#090909] overflow-hidden border-t border-white/5">
-
       {/* INTRO */}
-      <div className="pt-24 pb-10 text-center">
+      <div className="px-6 pt-8 md:pt-12 pb-6 text-center shrink-0">
         <motion.p
           initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
           className="text-white/40 uppercase tracking-[0.5em] text-xs md:text-sm font-light"
         >
           Crafted for brands like
         </motion.p>
       </div>
 
-      {/* FLOWING BRANDS */}
-      <div className="h-[60vh] border-y border-white/10">
-        <FlowingMenu
-          items={items}
-          speed={28}
-          textColor="#9ca3af"
-          marqueeTextColor="#000"
-          borderColor="#1f1f1f"
-        />
+      {/* BRANDS — names by default, vertical logo slide on hover */}
+      <div
+        className="relative flex-1 flex items-center justify-center px-4 min-h-[300px] group"
+      >
+        {/* Brand names (default state) */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="absolute inset-0 flex flex-col items-center justify-center gap-6 md:gap-8 text-center transition-opacity duration-300 group-hover:opacity-0"
+        >
+          {items.map((item) => (
+            <span
+              key={item.text}
+              className="text-white/60 text-sm md:text-base tracking-[0.2em] uppercase font-body"
+            >
+              {item.text}
+            </span>
+          ))}
+        </motion.div>
+
+        {/* Logo marquee (hover state) */}
+        <div
+          className="absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <div className="flex flex-col gap-4 md:gap-6 animate-marquee">
+            {items.map((item) => (
+              <img
+                key={item.text}
+                src={item.image}
+                alt={item.text}
+                className="w-24 md:w-32 h-auto object-contain grayscale group-hover:grayscale-0 transition-all duration-500"
+              />
+            ))}
+            {items.map((item) => (
+              <img
+                key={item.text + "-2"}
+                src={item.image}
+                alt={item.text}
+                className="w-24 md:w-32 h-auto object-contain grayscale group-hover:grayscale-0 transition-all duration-500"
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* SMOOTH TRANSITION */}
-      <div className="h-16 -mt-6 bg-gradient-to-b from-transparent via-black/60 to-black pointer-events-none" />
-
-      {/* FINAL LINE AS LAST ITEM */}
-      <div className="border-t border-white/10 py-10 flex justify-center">
+      {/* FINAL LINE */}
+      <div className="border-t border-white/10 py-8 md:py-12 flex justify-center shrink-0">
         <motion.p
           initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-white/70 uppercase tracking-[0.08em] text-[4vh] font-semibold"
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-white/70 uppercase tracking-[0.08em] text-[4vh] md:text-4xl font-semibold"
         >
           AND YOURS
         </motion.p>
       </div>
-
     </section>
   );
 }

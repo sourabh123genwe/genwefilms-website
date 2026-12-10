@@ -394,3 +394,19 @@ mux-player.bg-video::part(media-controller) {
     transform: translateX(100%);
   }
 }
+
+@keyframes marqueeVertical {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: marqueeVertical 20s linear infinite;
+}

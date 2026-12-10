@@ -47,7 +47,7 @@ export default function Connect() {
         </section>
 
         {/* 🔥 CLEAN STACKED INFO SECTION */}
-        <section className="py-24 border-t border-white/5 bg-white/[0.01] relative">
+        <section className="py-12 md:py-16 border-t border-white/5 bg-white/[0.01] relative">
 
           {/* subtle divider */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[160px] h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
