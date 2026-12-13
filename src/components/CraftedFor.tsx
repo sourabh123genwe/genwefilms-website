@@ -20,12 +20,12 @@ const buildMarqueeContent = (image: string, text: string) => {
       <img
         src={image}
         alt={text}
-        className="h-10 md:h-14 w-auto object-contain shrink-0"
+        className="h-[34px] md:h-[48px] w-auto object-contain shrink-0"
         aria-hidden
         draggable={false}
       />
       <span
-        className="text-[4vh] md:text-4xl font-semibold text-black uppercase tracking-[0.08em] shrink-0 whitespace-nowrap pr-8 md:pr-12"
+        className="text-[3.4vh] md:text-[30px] font-semibold text-black uppercase tracking-[0.08em] shrink-0 whitespace-nowrap pr-8 md:pr-12"
       >
         {text}
       </span>
@@ -102,7 +102,7 @@ export default function CraftedFor() {
                 transition={{ duration: 0.2, ease: "easeInOut" }}
                 className="absolute inset-y-0 left-0 right-0 z-10 flex items-center justify-center pointer-events-none"
               >
-                <span className="text-white/70 uppercase tracking-[0.08em] text-[4vh] md:text-4xl font-semibold">
+                <span className="text-white/70 uppercase tracking-[0.08em] text-[3.6vh] md:text-[32px] font-semibold">
                   {item.text}
                 </span>
               </motion.div>
