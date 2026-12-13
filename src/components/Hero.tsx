@@ -6,9 +6,8 @@ import { useVideo } from "./VideoContext";
 
 export default function Hero() {
   const containerRef = useRef(null);
-  const videoRef = useRef<HTMLDivElement>(null);
+  const muxPlayerRef = useRef<any>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const videoElRef = useRef<HTMLVideoElement | null>(null);
   const isMountedRef = useRef(true);
 
   const [videoReady, setVideoReady] = useState(false);
@@ -24,35 +23,9 @@ export default function Hero() {
 
   const { requestPlay, releasePlay } = useVideo();
 
-  // Cache the video element once found
-  const getVideoElement = useCallback(() => {
-    if (videoElRef.current) return videoElRef.current;
-    if (!videoRef.current) return null;
-    let video = videoRef.current.querySelector("video");
-    if (video) {
-      videoElRef.current = video;
-      return video;
-    }
-    const muxPlayer = videoRef.current.querySelector("mux-player");
-    if (muxPlayer?.shadowRoot) {
-      video = muxPlayer.shadowRoot.querySelector("video");
-      if (video) {
-        videoElRef.current = video;
-        return video;
-      }
-    }
-    return null;
-  }, []);
-
-  // Initial load
-  useEffect(() => {
-    const timer = setTimeout(() => setVideoReady(true), 1100);
-    return () => clearTimeout(timer);
-  }, []);
-
   // IntersectionObserver for visibility (35% threshold)
   useEffect(() => {
-    if (!videoRef.current) return;
+    if (!containerRef.current) return;
 
     observerRef.current = new IntersectionObserver(
       ([entry]) => {
@@ -61,7 +34,7 @@ export default function Hero() {
       { threshold: 0.35 }
     );
 
-    observerRef.current.observe(videoRef.current);
+    observerRef.current.observe(containerRef.current);
 
     return () => {
       observerRef.current?.disconnect();
@@ -69,79 +42,63 @@ export default function Hero() {
     };
   }, []);
 
-  const handlePlay = useCallback(() => {
-    if (!requestPlay(videoId)) return;
-    setHasPlayed(true);
-    setIsPaused(false);
-    setShowLoadbar(false);
-    setLoadProgress(0);
-  }, [videoId, requestPlay]);
+  // Single authoritative playback controller
+  const play = useCallback(() => {
+    const player = muxPlayerRef.current;
+    if (!player || !isMountedRef.current) return;
+    if (!player.paused) return;
 
-  const handlePause = useCallback(() => {
+    const canPlay = requestPlay(videoId);
+    if (!canPlay) return;
+
+    player
+      .play()
+      .then(() => {
+        if (!isMountedRef.current) return;
+        setIsPaused(false);
+        setUserManuallyPaused(false);
+      })
+      .catch(() => {
+        if (!isMountedRef.current) return;
+        releasePlay(videoId);
+        setIsPaused(true);
+      });
+  }, [videoId, requestPlay, releasePlay]);
+
+  const pause = useCallback(() => {
+    const player = muxPlayerRef.current;
+    if (!player || !isMountedRef.current) return;
+    if (player.paused) return;
+
+    player.pause();
     releasePlay(videoId);
     setIsPaused(true);
+    setUserManuallyPaused(true);
   }, [videoId, releasePlay]);
 
-  const handleEnded = useCallback(() => {
-    setHasPlayed(true);
-    setIsPaused(true);
-    setShowLoadbar(true);
-    let elapsed = 0;
-    const interval = setInterval(() => {
-      elapsed += 0.1;
-      setLoadProgress(Math.min(elapsed / 5, 1));
-      if (elapsed >= 5) {
-        clearInterval(interval);
-        setShowLoadbar(false);
-        setLoadProgress(0);
-        setHasPlayed(false);
-        setIsPaused(false);
-        requestPlay(videoId);
-      }
-    }, 100);
-    return () => clearInterval(interval);
-  }, [videoId, requestPlay]);
+  const togglePlay = useCallback(() => {
+    const player = muxPlayerRef.current;
+    if (!player || !isMountedRef.current) return;
+
+    if (player.paused) {
+      play();
+    } else {
+      pause();
+    }
+  }, [play, pause]);
 
   const toggleMute = useCallback(() => {
+    const player = muxPlayerRef.current;
+    if (!player) return;
     setIsMuted((prev) => {
       const next = !prev;
-      const video = getVideoElement();
-      if (video) video.muted = next;
+      player.muted = next;
       return next;
     });
-  }, [getVideoElement]);
-
-  const togglePlay = useCallback(() => {
-    const video = getVideoElement();
-    if (!video || !isMountedRef.current) return;
-
-    if (video.paused) {
-      // Resume playback
-      const canPlay = requestPlay(videoId);
-      if (!canPlay) return;
-      video
-        .play()
-        .then(() => {
-          if (!isMountedRef.current) return;
-          setIsPaused(false);
-          setUserManuallyPaused(false);
-        })
-        .catch(() => {
-          if (!isMountedRef.current) return;
-          releasePlay(videoId);
-          setIsPaused(true);
-        });
-    } else {
-      // Pause playback
-      video.pause();
-      releasePlay(videoId);
-      setIsPaused(true);
-      setUserManuallyPaused(true);
-    }
-  }, [getVideoElement, requestPlay, releasePlay, videoId]);
+  }, []);
 
   const toggleFullscreen = useCallback(() => {
-    const elem = videoRef.current;
+    const elem = containerRef.current;
     if (!elem) return;
     if (!isFullscreen) {
       elem.requestFullscreen?.().catch(() => {});
@@ -151,6 +108,12 @@ export default function Hero() {
     setIsFullscreen((prev) => !prev);
   }, [isFullscreen]);
 
+  // Initial load
+  useEffect(() => {
+    const timer = setTimeout(() => setVideoReady(true), 1100);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Sync fullscreen state
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
@@ -158,88 +121,40 @@ export default function Hero() {
     return () => document.removeEventListener("fullscreenchange", handler);
   }, []);
 
-  // Sync mute state
+  // Sync mute state with native volume change events
   useEffect(() => {
-    const video = getVideoElement();
-    if (!video) return;
-    const handler = () => setIsMuted(video.muted);
-    video.addEventListener("volumechange", handler);
-    return () => video.removeEventListener("volumechange", handler);
-  }, [getVideoElement]);
-
-  // Sync play/pause/ended state from native video events
-  useEffect(() => {
-    const video = getVideoElement();
-    if (!video) return;
-
-    const onPlay = () => {
-      setIsPaused(false);
-      setUserManuallyPaused(false);
-    };
-    const onPause = () => setIsPaused(true);
-    const onEnded = () => setIsPaused(true);
-
-    video.addEventListener("play", onPlay);
-    video.addEventListener("pause", onPause);
-    video.addEventListener("ended", onEnded);
-
-    return () => {
-      video.removeEventListener("play", onPlay);
-      video.removeEventListener("pause", onPause);
-      video.removeEventListener("ended", onEnded);
-    };
-  }, [getVideoElement]);
+    const player = muxPlayerRef.current;
+    if (!player) return;
+    const handler = () => setIsMuted(player.muted);
+    player.addEventListener("volumechange", handler);
+    return () => player.removeEventListener("volumechange", handler);
+  }, []);
 
   // Auto play/pause based on visibility and manual pause state
   useEffect(() => {
     if (!isMountedRef.current) return;
-    const video = getVideoElement();
-    if (!video) return;
+    const player = muxPlayerRef.current;
+    if (!player) return;
 
     const shouldPlay = isVisible && !userManuallyPaused;
 
-    if (shouldPlay && video.paused) {
-      const canPlay = requestPlay(videoId);
-      if (!canPlay) return;
-      video
-        .play()
-        .then(() => {
-          if (!isMountedRef.current) return;
-          setIsPaused(false);
-        })
-        .catch(() => {
-          if (!isMountedRef.current) return;
-          releasePlay(videoId);
-        });
-    } else if (!shouldPlay && !video.paused && !userManuallyPaused) {
-      video.pause();
-      releasePlay(videoId);
-      setIsPaused(true);
+    if (shouldPlay && player.paused) {
+      play();
+    } else if (!shouldPlay && !player.paused && !userManuallyPaused) {
+      pause();
     }
-  }, [isVisible, userManuallyPaused, getVideoElement, requestPlay, releasePlay, videoId]);
+  }, [isVisible, userManuallyPaused, play, pause]);
 
   // Initial autoplay when ready
   useEffect(() => {
     if (!videoReady || !isMountedRef.current) return;
-    const video = getVideoElement();
-    if (!video) return;
+    const player = muxPlayerRef.current;
+    if (!player) return;
     if (!userManuallyPaused && isVisible) {
-      const canPlay = requestPlay(videoId);
-      if (!canPlay) return;
-      video
-        .play()
-        .then(() => {
-          if (!isMountedRef.current) return;
-          setIsPaused(false);
-          setHasPlayed(true);
-        })
-        .catch(() => {
-          if (!isMountedRef.current) return;
-          releasePlay(videoId);
-          setIsPaused(true);
-        });
+      play();
+      setHasPlayed(true);
     }
-  }, [videoReady, isVisible, userManuallyPaused, getVideoElement, requestPlay, releasePlay]);
+  }, [videoReady, isVisible, userManuallyPaused, play]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -254,6 +169,13 @@ export default function Hero() {
     const el = document.getElementById("featured-films");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Click on video window toggles play/pause (stops propagation from mute/fullscreen)
+  const handleVideoClick = useCallback((e: React.MouseEvent) => {
+    // Don't toggle if clicking on interactive controls
+    if ((e.target as HTMLElement).tagName === "BUTTON") return;
+    togglePlay();
+  }, [togglePlay]);
 
   return (
     <section
@@ -275,19 +197,27 @@ export default function Hero() {
       {/* 🎥 Video — centered, no cropping */}
       <div className="flex-1 flex items-center justify-center px-4 min-h-[300px]">
         <div
-          ref={videoRef}
           className="relative aspect-video w-full max-w-[1125px] max-h-full bg-black overflow-hidden shrink-0 group"
+          onClick={handleVideoClick}
         >
           <MuxPlayer
+            ref={muxPlayerRef}
             playbackId={videoId}
             autoPlay={!hasPlayed}
             muted={isMuted}
             loop={false}
             playsInline
             onLoadedMetadata={() => setVideoReady(true)}
-            onPlay={handlePlay}
-            onPause={handlePause}
-            onEnded={handleEnded}
+            onPlay={() => {
+              setIsPaused(false);
+              setUserManuallyPaused(false);
+            }}
+            onPause={() => setIsPaused(true)}
+            onEnded={() => {
+              setHasPlayed(true);
+              setIsPaused(true);
+              setShowLoadbar(true);
+            }}
             poster={`https://image.mux.com/${videoId}/thumbnail.jpg`}
             className="w-full h-full object-contain object-center"
           />
@@ -295,7 +225,10 @@ export default function Hero() {
           {/* Play button — center, only when paused */}
           {isPaused && (
             <button
-              onClick={togglePlay}
+              onClick={(e) => {
+                e.stopPropagation();
+                togglePlay();
+              }}
               className="absolute inset-0 flex items-center justify-center z-20 bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-colors"
             >
               <div className="liquid-glass-strong rounded-full w-16 h-16 flex items-center justify-center">
@@ -306,7 +239,10 @@ export default function Hero() {
 
           {/* Mute / Unmute — top left */}
           <button
-            onClick={toggleMute}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleMute();
+            }}
             className="absolute top-3 left-3 z-30 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-white/20 transition-colors backdrop-blur-sm"
           >
             {isMuted ? (
@@ -318,7 +254,10 @@ export default function Hero() {
 
           {/* Fullscreen — bottom right (video only, not entire page) */}
           <button
-            onClick={toggleFullscreen}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFullscreen();
+            }}
             className="absolute bottom-3 right-3 z-30 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-white/20 transition-colors backdrop-blur-sm"
           >
             {isFullscreen ? (
@@ -344,7 +283,7 @@ export default function Hero() {
       <div className="px-6 pt-12 md:pt-16 pb-16 text-center shrink-0">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ delay: 0.6, duration: 0.6 }}
           className="space-y-3"
         >
