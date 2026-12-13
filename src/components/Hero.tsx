@@ -6,6 +6,7 @@ import { useVideo } from "./VideoContext";
 
 export default function Hero() {
   const containerRef = useRef(null);
+  const videoRef = useRef<HTMLDivElement>(null);
   const [videoReady, setVideoReady] = useState(false);
   const [hasPlayed, setHasPlayed] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -16,6 +17,21 @@ export default function Hero() {
   const videoId = "kAnPXCwZW9F4NzL02dcmVCTPs7l9h02UM4H4owiXTDxzM";
 
   const { requestPlay, releasePlay } = useVideo();
+
+  // Get the actual HTML video element from MuxPlayer (light DOM or shadow DOM)
+  const getVideoElement = useCallback(() => {
+    if (!videoRef.current) return null;
+    // Try light DOM first
+    let video = videoRef.current.querySelector("video");
+    if (video) return video;
+    // Try shadow DOM inside mux-player custom element
+    const muxPlayer = videoRef.current.querySelector("mux-player");
+    if (muxPlayer?.shadowRoot) {
+      video = muxPlayer.shadowRoot.querySelector("video");
+      if (video) return video;
+    }
+    return null;
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => setVideoReady(true), 1100);
@@ -55,14 +71,59 @@ export default function Hero() {
     return () => clearInterval(interval);
   }, [videoId, requestPlay]);
 
-  const toggleMute = () => {
+  const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const next = !prev;
-      const video = containerRef.current?.querySelector("video");
-      if (video) video.muted = next;
+      const video = getVideoElement();
+      if (video) {
+        video.muted = next;
+      }
       return next;
     });
-  };
+  }, [getVideoElement]);
+
+  const togglePlay = useCallback(() => {
+    const video = getVideoElement();
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+      setIsPaused(false);
+    } else {
+      video.pause();
+      setIsPaused(true);
+    }
+  }, [getVideoElement]);
+
+  const toggleFullscreen = useCallback(() => {
+    const elem = videoRef.current;
+    if (!elem) return;
+    if (!isFullscreen) {
+      elem.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.();
+    }
+    setIsFullscreen((prev) => !prev);
+  }, [isFullscreen]);
+
+  // Sync fullscreen state with native fullscreen change (Escape key, etc.)
+  useEffect(() => {
+    const handler = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener("fullscreenchange", handler);
+    return () => document.removeEventListener("fullscreenchange", handler);
+  }, []);
+
+  // Sync mute state with native volume change events
+  useEffect(() => {
+    const video = getVideoElement();
+    if (!video) return;
+    const handler = () => {
+      setIsMuted(video.muted);
+    };
+    video.addEventListener("volumechange", handler);
+    return () => video.removeEventListener("volumechange", handler);
+  }, [getVideoElement]);
 
   const scrollToFilms = () => {
     const el = document.getElementById("featured-films");
@@ -86,15 +147,16 @@ export default function Hero() {
         </motion.span>
       </div>
 
-      {/* 🎥 Video — fills space between label and text, no cropping */}
+      {/* 🎥 Video — 25% larger, centered, no cropping */}
       <div className="flex-1 flex items-center justify-center px-4 min-h-[300px]">
         <div
-          className="relative aspect-video w-full max-w-[900px] max-h-full bg-black overflow-hidden shrink-0 group"
+          ref={videoRef}
+          className="relative aspect-video w-full max-w-[1125px] max-h-full bg-black overflow-hidden shrink-0 group"
         >
           <MuxPlayer
             playbackId={videoId}
             autoPlay={!hasPlayed}
-            muted
+            muted={isMuted}
             loop={false}
             playsInline
             onLoadedMetadata={() => setVideoReady(true)}
@@ -108,11 +170,7 @@ export default function Hero() {
           {/* Play button — center, only when paused */}
           {isPaused && (
             <button
-              onClick={() => {
-                const video = containerRef.current?.querySelector("video");
-                video?.play?.();
-                setIsPaused(false);
-              }}
+              onClick={togglePlay}
               className="absolute inset-0 flex items-center justify-center z-20 bg-black/40 backdrop-blur-sm hover:bg-black/60 transition-colors"
             >
               <div className="liquid-glass-strong rounded-full w-16 h-16 flex items-center justify-center">
@@ -133,17 +191,9 @@ export default function Hero() {
             )}
           </button>
 
-          {/* Fullscreen — bottom right */}
+          {/* Fullscreen — bottom right (video only, not entire page) */}
           <button
-            onClick={() => {
-              const elem = containerRef.current;
-              if (!isFullscreen) {
-                elem?.requestFullscreen?.();
-              } else {
-                document.exitFullscreen?.();
-              }
-              setIsFullscreen((prev) => !prev);
-            }}
+            onClick={toggleFullscreen}
             className="absolute bottom-3 right-3 z-30 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-white/20 transition-colors backdrop-blur-sm"
           >
             {isFullscreen ? (
@@ -157,7 +207,7 @@ export default function Hero() {
 
       {/* 📊 Loadbar timeline (5 second countdown) */}
       {showLoadbar && (
-        <div className="w-full max-w-[900px] mx-auto h-[4px] bg-white/20 shrink-0 mb-4">
+        <div className="w-full max-w-[1125px] mx-auto h-[4px] bg-white/20 shrink-0 mb-4">
           <div
             className="h-full bg-white transition-all duration-100 linear"
             style={{ width: `${loadProgress * 100}%` }}
