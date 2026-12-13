@@ -8,6 +8,8 @@ export default function Hero() {
   const containerRef = useRef(null);
   const videoRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
+  const isMountedRef = useRef(true);
 
   const [videoReady, setVideoReady] = useState(false);
   const [hasPlayed, setHasPlayed] = useState(false);
@@ -22,17 +24,22 @@ export default function Hero() {
 
   const { requestPlay, releasePlay } = useVideo();
 
-  // Get the actual HTML video element from MuxPlayer (light DOM or shadow DOM)
+  // Cache the video element once found
   const getVideoElement = useCallback(() => {
+    if (videoElRef.current) return videoElRef.current;
     if (!videoRef.current) return null;
-    // Try light DOM first
     let video = videoRef.current.querySelector("video");
-    if (video) return video;
-    // Try shadow DOM inside mux-player custom element
+    if (video) {
+      videoElRef.current = video;
+      return video;
+    }
     const muxPlayer = videoRef.current.querySelector("mux-player");
     if (muxPlayer?.shadowRoot) {
       video = muxPlayer.shadowRoot.querySelector("video");
-      if (video) return video;
+      if (video) {
+        videoElRef.current = video;
+        return video;
+      }
     }
     return null;
   }, []);
@@ -99,31 +106,33 @@ export default function Hero() {
     setIsMuted((prev) => {
       const next = !prev;
       const video = getVideoElement();
-      if (video) {
-        video.muted = next;
-      }
+      if (video) video.muted = next;
       return next;
     });
   }, [getVideoElement]);
 
   const togglePlay = useCallback(() => {
     const video = getVideoElement();
-    if (!video) return;
+    if (!video || !isMountedRef.current) return;
 
     if (video.paused) {
+      // Resume playback
       const canPlay = requestPlay(videoId);
       if (!canPlay) return;
       video
         .play()
         .then(() => {
+          if (!isMountedRef.current) return;
           setIsPaused(false);
           setUserManuallyPaused(false);
         })
         .catch(() => {
+          if (!isMountedRef.current) return;
           releasePlay(videoId);
           setIsPaused(true);
         });
     } else {
+      // Pause playback
       video.pause();
       releasePlay(videoId);
       setIsPaused(true);
@@ -142,27 +151,23 @@ export default function Hero() {
     setIsFullscreen((prev) => !prev);
   }, [isFullscreen]);
 
-  // Sync fullscreen state with native fullscreen change (Escape key, etc.)
+  // Sync fullscreen state
   useEffect(() => {
-    const handler = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
+    const handler = () => setIsFullscreen(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", handler);
     return () => document.removeEventListener("fullscreenchange", handler);
   }, []);
 
-  // Sync mute state with native volume change events
+  // Sync mute state
   useEffect(() => {
     const video = getVideoElement();
     if (!video) return;
-    const handler = () => {
-      setIsMuted(video.muted);
-    };
+    const handler = () => setIsMuted(video.muted);
     video.addEventListener("volumechange", handler);
     return () => video.removeEventListener("volumechange", handler);
   }, [getVideoElement]);
 
-  // Sync play/pause state with native video events
+  // Sync play/pause/ended state from native video events
   useEffect(() => {
     const video = getVideoElement();
     if (!video) return;
@@ -187,6 +192,7 @@ export default function Hero() {
 
   // Auto play/pause based on visibility and manual pause state
   useEffect(() => {
+    if (!isMountedRef.current) return;
     const video = getVideoElement();
     if (!video) return;
 
@@ -195,11 +201,16 @@ export default function Hero() {
     if (shouldPlay && video.paused) {
       const canPlay = requestPlay(videoId);
       if (!canPlay) return;
-      video.play().then(() => {
-        setIsPaused(false);
-      }).catch(() => {
-        releasePlay(videoId);
-      });
+      video
+        .play()
+        .then(() => {
+          if (!isMountedRef.current) return;
+          setIsPaused(false);
+        })
+        .catch(() => {
+          if (!isMountedRef.current) return;
+          releasePlay(videoId);
+        });
     } else if (!shouldPlay && !video.paused && !userManuallyPaused) {
       video.pause();
       releasePlay(videoId);
@@ -207,23 +218,37 @@ export default function Hero() {
     }
   }, [isVisible, userManuallyPaused, getVideoElement, requestPlay, releasePlay, videoId]);
 
-  // Initial autoplay when ready and visible
+  // Initial autoplay when ready
   useEffect(() => {
-    if (!videoReady) return;
+    if (!videoReady || !isMountedRef.current) return;
     const video = getVideoElement();
     if (!video) return;
     if (!userManuallyPaused && isVisible) {
       const canPlay = requestPlay(videoId);
       if (!canPlay) return;
-      video.play().then(() => {
-        setIsPaused(false);
-        setHasPlayed(true);
-      }).catch(() => {
-        releasePlay(videoId);
-        setIsPaused(true);
-      });
+      video
+        .play()
+        .then(() => {
+          if (!isMountedRef.current) return;
+          setIsPaused(false);
+          setHasPlayed(true);
+        })
+        .catch(() => {
+          if (!isMountedRef.current) return;
+          releasePlay(videoId);
+          setIsPaused(true);
+        });
     }
   }, [videoReady, isVisible, userManuallyPaused, getVideoElement, requestPlay, releasePlay]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      observerRef.current?.disconnect();
+    };
+  }, []);
 
   const scrollToFilms = () => {
     const el = document.getElementById("featured-films");
