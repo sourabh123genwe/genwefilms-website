@@ -33,7 +33,7 @@ export default function Navbar() {
             />
           </Link>
 
-          {/* Desktop Nav — typography-based active highlight */}
+          {/* Desktop Nav — typography-based active highlight, no bubble */}
           <div className="hidden md:flex items-center gap-8 relative">
             {navLinks.map((link) => {
               const isActive = pathname === link.path;
@@ -41,13 +41,12 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`
-                    relative text-sm tracking-wide transition-all duration-300 font-heading cursor-pointer
-                    ${isActive
+                  className={[
+                    "relative text-sm tracking-wide transition-all duration-300 font-heading cursor-pointer",
+                    isActive
                       ? "text-base font-semibold drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]"
-                      : "font-normal"
-                    }
-                  `}
+                      : "font-normal",
+                  ].join(" ")}
                 >
                   {link.name}
                 </Link>
