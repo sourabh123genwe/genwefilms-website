@@ -34,7 +34,7 @@ export default function CtaFooter() {
                 </span>
                 <ArrowUpRight className="w-4 h-4 relative z-10 inline-block transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 {/* Wavey highlight on hover */}
-                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-black/20 to-transparent group-hover:translate-x-full transition-all duration-700 ease-in-out" />
+                <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white to-transparent group-hover:translate-x-full transition-all duration-700 ease-in-out" />
               </Link>
 
               <a

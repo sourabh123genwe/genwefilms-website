@@ -86,8 +86,14 @@ export default function Hero() {
     const video = getVideoElement();
     if (!video) return;
     if (video.paused) {
-      video.play().catch(() => {});
-      setIsPaused(false);
+      video
+        .play()
+        .then(() => {
+          setIsPaused(false);
+        })
+        .catch(() => {
+          // Playback failed — keep showing the pause/play button
+        });
     } else {
       video.pause();
       setIsPaused(true);
@@ -123,6 +129,26 @@ export default function Hero() {
     };
     video.addEventListener("volumechange", handler);
     return () => video.removeEventListener("volumechange", handler);
+  }, [getVideoElement]);
+
+  // Sync play/pause state with native video events
+  useEffect(() => {
+    const video = getVideoElement();
+    if (!video) return;
+
+    const onPlay = () => setIsPaused(false);
+    const onPause = () => setIsPaused(true);
+    const onEnded = () => setIsPaused(true);
+
+    video.addEventListener("play", onPlay);
+    video.addEventListener("pause", onPause);
+    video.addEventListener("ended", onEnded);
+
+    return () => {
+      video.removeEventListener("play", onPlay);
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("ended", onEnded);
+    };
   }, [getVideoElement]);
 
   const scrollToFilms = () => {

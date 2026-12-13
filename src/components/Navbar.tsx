@@ -6,6 +6,7 @@ import logo from "../assets/logos/brand-logo.png";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [hoveredLink, setHoveredLink] = useState<string | null>(null);
   const { pathname } = useLocation();
 
   const navLinks = [
@@ -34,25 +35,27 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6 relative">
+          <div className="hidden md:flex items-center gap-8 relative">
             {navLinks.map((link) => {
               const isActive = pathname === link.path;
+              const isHovered = hoveredLink === link.name;
+              const showBubble = isActive || isHovered;
               return (
                 <Link
                   key={link.name}
                   to={link.path}
-                  className="relative text-sm tracking-wide transition-colors duration-300 font-heading"
+                  onMouseEnter={() => setHoveredLink(link.name)}
+                  onMouseLeave={() => setHoveredLink(null)}
+                  className="relative text-sm tracking-wide transition-colors duration-300 font-heading cursor-pointer"
                 >
                   {link.name}
-                  {/* Active page bubble */}
-                  {isActive && (
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-2 h-2 bg-white rounded-full" />
+                  {/* Sliding bubble — covers full clickable area with padding */}
+                  {showBubble && (
+                    <motion.span
+                      layout
+                      className="absolute -inset-px bg-white/20 rounded-full pointer-events-none"
+                    />
                   )}
-                  <span
-                    className={`absolute -inset-px bg-white/10 rounded-full opacity-0 transition-opacity duration-300 ${
-                      isActive ? "opacity-100" : ""
-                    } pointer-events-none`}
-                  />
                 </Link>
               );
             })}
@@ -73,7 +76,7 @@ export default function Navbar() {
                 </span>
                 <ArrowUpRight className="w-3 md:w-4 h-3 md:h-4 relative z-10 inline-block transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 {/* Hover color & contrast shift */}
-                <div className="absolute inset-0 bg-white/10 rounded-full scale-0 group-hover:scale-100 transition-transform duration-300 ease-out" />
+                <div className="absolute inset-0 bg-white rounded-full scale-0 group-hover:scale-100 transition-transform duration-300 ease-out" />
               </motion.button>
             </Link>
 
