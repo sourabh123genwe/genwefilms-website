@@ -20,7 +20,7 @@ const buildMarqueeContent = (image: string, text: string) => {
       <img
         src={image}
         alt={text}
-        className="h-[34px] md:h-[48px] w-auto object-contain shrink-0"
+        className="h-[31px] md:h-[43px] w-auto object-contain shrink-0"
         aria-hidden
         draggable={false}
       />
@@ -99,7 +99,7 @@ export default function CraftedFor() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isActive ? 0 : 1 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
+                transition={{ duration: 0.35, ease: "easeInOut" }}
                 className="absolute inset-y-0 left-0 right-0 z-10 flex items-center justify-center pointer-events-none"
               >
                 <span className="text-white/70 uppercase tracking-[0.08em] text-[3.6vh] md:text-[32px] font-semibold">
@@ -111,7 +111,7 @@ export default function CraftedFor() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isActive ? 1 : 0 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
+                transition={{ duration: 0.35, ease: "easeInOut" }}
                 className="absolute inset-x-0 top-0 bottom-0 z-0 bg-white pointer-events-none"
               >
                 {/* Marquee viewport — clips content to strip bounds */}
