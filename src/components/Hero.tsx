@@ -7,11 +7,15 @@ import { useVideo } from "./VideoContext";
 export default function Hero() {
   const containerRef = useRef(null);
   const videoRef = useRef<HTMLDivElement>(null);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
   const [videoReady, setVideoReady] = useState(false);
   const [hasPlayed, setHasPlayed] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
   const [showLoadbar, setShowLoadbar] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [userManuallyPaused, setUserManuallyPaused] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const videoId = "kAnPXCwZW9F4NzL02dcmVCTPs7l9h02UM4H4owiXTDxzM";
@@ -33,9 +37,29 @@ export default function Hero() {
     return null;
   }, []);
 
+  // Initial load
   useEffect(() => {
     const timer = setTimeout(() => setVideoReady(true), 1100);
     return () => clearTimeout(timer);
+  }, []);
+
+  // IntersectionObserver for visibility (35% threshold)
+  useEffect(() => {
+    if (!videoRef.current) return;
+
+    observerRef.current = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.35 }
+    );
+
+    observerRef.current.observe(videoRef.current);
+
+    return () => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+    };
   }, []);
 
   const handlePlay = useCallback(() => {
@@ -85,20 +109,27 @@ export default function Hero() {
   const togglePlay = useCallback(() => {
     const video = getVideoElement();
     if (!video) return;
+
     if (video.paused) {
+      const canPlay = requestPlay(videoId);
+      if (!canPlay) return;
       video
         .play()
         .then(() => {
           setIsPaused(false);
+          setUserManuallyPaused(false);
         })
         .catch(() => {
-          // Playback failed — keep showing the pause/play button
+          releasePlay(videoId);
+          setIsPaused(true);
         });
     } else {
       video.pause();
+      releasePlay(videoId);
       setIsPaused(true);
+      setUserManuallyPaused(true);
     }
-  }, [getVideoElement]);
+  }, [getVideoElement, requestPlay, releasePlay, videoId]);
 
   const toggleFullscreen = useCallback(() => {
     const elem = videoRef.current;
@@ -136,7 +167,10 @@ export default function Hero() {
     const video = getVideoElement();
     if (!video) return;
 
-    const onPlay = () => setIsPaused(false);
+    const onPlay = () => {
+      setIsPaused(false);
+      setUserManuallyPaused(false);
+    };
     const onPause = () => setIsPaused(true);
     const onEnded = () => setIsPaused(true);
 
@@ -150,6 +184,46 @@ export default function Hero() {
       video.removeEventListener("ended", onEnded);
     };
   }, [getVideoElement]);
+
+  // Auto play/pause based on visibility and manual pause state
+  useEffect(() => {
+    const video = getVideoElement();
+    if (!video) return;
+
+    const shouldPlay = isVisible && !userManuallyPaused;
+
+    if (shouldPlay && video.paused) {
+      const canPlay = requestPlay(videoId);
+      if (!canPlay) return;
+      video.play().then(() => {
+        setIsPaused(false);
+      }).catch(() => {
+        releasePlay(videoId);
+      });
+    } else if (!shouldPlay && !video.paused && !userManuallyPaused) {
+      video.pause();
+      releasePlay(videoId);
+      setIsPaused(true);
+    }
+  }, [isVisible, userManuallyPaused, getVideoElement, requestPlay, releasePlay, videoId]);
+
+  // Initial autoplay when ready and visible
+  useEffect(() => {
+    if (!videoReady) return;
+    const video = getVideoElement();
+    if (!video) return;
+    if (!userManuallyPaused && isVisible) {
+      const canPlay = requestPlay(videoId);
+      if (!canPlay) return;
+      video.play().then(() => {
+        setIsPaused(false);
+        setHasPlayed(true);
+      }).catch(() => {
+        releasePlay(videoId);
+        setIsPaused(true);
+      });
+    }
+  }, [videoReady, isVisible, userManuallyPaused, getVideoElement, requestPlay, releasePlay]);
 
   const scrollToFilms = () => {
     const el = document.getElementById("featured-films");
@@ -173,7 +247,7 @@ export default function Hero() {
         </motion.span>
       </div>
 
-      {/* 🎥 Video — 25% larger, centered, no cropping */}
+      {/* 🎥 Video — centered, no cropping */}
       <div className="flex-1 flex items-center justify-center px-4 min-h-[300px]">
         <div
           ref={videoRef}
