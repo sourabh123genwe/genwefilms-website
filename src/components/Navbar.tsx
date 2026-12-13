@@ -1,6 +1,6 @@
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logos/brand-logo.png";
 
@@ -29,7 +29,8 @@ export default function Navbar() {
   }, [pathname]);
 
   // Measure the active link's rect so the bubble can size and position itself
-  useEffect(() => {
+  // useLayoutEffect runs synchronously before paint, preventing position flash
+  useLayoutEffect(() => {
     if (!activeName || !navContainerRef.current) return;
     const el = navContainerRef.current.querySelector(
       `a[data-link="${activeName}"]`
@@ -99,10 +100,10 @@ export default function Navbar() {
                 }}
                 className="absolute bg-white/20 rounded-full pointer-events-none"
                 style={{
-                  left: bubbleRect.left - 8,
-                  top: bubbleRect.top - 5,
-                  width: bubbleRect.width + 16,
-                  height: bubbleRect.height + 10,
+                  left: bubbleRect.left - 10,
+                  top: bubbleRect.top - 6,
+                  width: bubbleRect.width + 20,
+                  height: bubbleRect.height + 12,
                 }}
               />
             )}
